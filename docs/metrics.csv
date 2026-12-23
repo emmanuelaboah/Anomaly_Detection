@@ -1,0 +1,61 @@
+seed,scenario,model,average_precision,roc_auc
+0,Location shift,COPOD,0.88861804,0.97244444
+0,Location shift,Isolation Forest,0.83772191,0.95667778
+0,Location shift,Mahalanobis,0.77677381,0.93761111
+0,Correlation reversal,COPOD,0.09768449,0.50348889
+0,Correlation reversal,Isolation Forest,0.25306008,0.76121111
+0,Correlation reversal,Mahalanobis,0.74358254,0.85958889
+1,Location shift,COPOD,0.91771900,0.98531111
+1,Location shift,Isolation Forest,0.81902401,0.96522222
+1,Location shift,Mahalanobis,0.76854900,0.95150000
+1,Correlation reversal,COPOD,0.09896458,0.51920000
+1,Correlation reversal,Isolation Forest,0.24188144,0.72304444
+1,Correlation reversal,Mahalanobis,0.73184356,0.82473333
+2,Location shift,COPOD,0.89153615,0.97974444
+2,Location shift,Isolation Forest,0.85109982,0.95989444
+2,Location shift,Mahalanobis,0.78414974,0.94627778
+2,Correlation reversal,COPOD,0.09865863,0.47618889
+2,Correlation reversal,Isolation Forest,0.24835826,0.64196111
+2,Correlation reversal,Mahalanobis,0.61139253,0.73894444
+3,Location shift,COPOD,0.90888582,0.98198889
+3,Location shift,Isolation Forest,0.87958706,0.97175000
+3,Location shift,Mahalanobis,0.81098346,0.94986667
+3,Correlation reversal,COPOD,0.12047563,0.58232222
+3,Correlation reversal,Isolation Forest,0.36068934,0.79754444
+3,Correlation reversal,Mahalanobis,0.78964471,0.86177778
+4,Location shift,COPOD,0.91543479,0.98752778
+4,Location shift,Isolation Forest,0.83745856,0.97090556
+4,Location shift,Mahalanobis,0.83779706,0.96172222
+4,Correlation reversal,COPOD,0.10883776,0.53288889
+4,Correlation reversal,Isolation Forest,0.24723587,0.73151111
+4,Correlation reversal,Mahalanobis,0.68556348,0.82077778
+5,Location shift,COPOD,0.90206153,0.97355000
+5,Location shift,Isolation Forest,0.86651056,0.96546111
+5,Location shift,Mahalanobis,0.82775982,0.94932222
+5,Correlation reversal,COPOD,0.11685941,0.51204444
+5,Correlation reversal,Isolation Forest,0.32780656,0.78663333
+5,Correlation reversal,Mahalanobis,0.80842783,0.87234444
+6,Location shift,COPOD,0.89578327,0.98090000
+6,Location shift,Isolation Forest,0.78187774,0.95742222
+6,Location shift,Mahalanobis,0.78986902,0.94922222
+6,Correlation reversal,COPOD,0.10940305,0.54141111
+6,Correlation reversal,Isolation Forest,0.24491168,0.72809444
+6,Correlation reversal,Mahalanobis,0.73754712,0.86495556
+7,Location shift,COPOD,0.88722830,0.97756667
+7,Location shift,Isolation Forest,0.86825430,0.96453889
+7,Location shift,Mahalanobis,0.81275001,0.94773333
+7,Correlation reversal,COPOD,0.10239527,0.50975556
+7,Correlation reversal,Isolation Forest,0.24804237,0.67968889
+7,Correlation reversal,Mahalanobis,0.67815613,0.77761111
+8,Location shift,COPOD,0.91836150,0.98662222
+8,Location shift,Isolation Forest,0.88126576,0.97361111
+8,Location shift,Mahalanobis,0.82578527,0.96074444
+8,Correlation reversal,COPOD,0.13276612,0.47906667
+8,Correlation reversal,Isolation Forest,0.34603430,0.76942222
+8,Correlation reversal,Mahalanobis,0.77422311,0.85846667
+9,Location shift,COPOD,0.89077890,0.97973333
+9,Location shift,Isolation Forest,0.81356185,0.95817222
+9,Location shift,Mahalanobis,0.78030421,0.94720000
+9,Correlation reversal,COPOD,0.11014334,0.57326667
+9,Correlation reversal,Isolation Forest,0.27525299,0.82080000
+9,Correlation reversal,Mahalanobis,0.82599096,0.92268889
