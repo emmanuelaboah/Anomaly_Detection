@@ -1,174 +1,111 @@
-#____________________________________________________________________
-# Decision Tree Algorithm for Anomaly Detection 
-# ___________________________________________________________________
+"""Categorical decision tree for the bundled two-class intrusion dataset."""
 
+from math import log2
+from pathlib import Path
 
-# Import relevant libraries
-import numpy as np
 import pandas as pd
-from pprint import pprint
-from math import log
-import pprint
+
+DATA = Path(__file__).resolve().parent / "Dataset"
 
 
-# Import training data
-# The training data is located in the dataset folder (KDD dataset) in this directiory 
-train_data = pd.read_csv('ids-train.txt',sep='\s+',header=None)
-train_data.columns = ['duration', 'protocol_type', 'count', 'srv_count', 'serror_rate', 
-                      'srv_serror_rate', 'rerror_rate', 'srv_rerror_rate', 'same_srv_rate', 
-                      'diff_srv_rate', 'srv_diff_host_rate', 'class']
-#print(train_data)
+def load_data(split):
+    if split not in ("train", "test"):
+        raise ValueError("Choose train or test")
+    lines = (DATA / "ids-attr.txt").read_text().splitlines()
+    schema = {name: values for name, *values in (line.split() for line in lines if line.strip())}
+    frame = pd.read_csv(DATA / f"ids-{split}.txt", sep=r"\s+", header=None)
+    frame.columns = list(schema)
+    if frame.isnull().any().any():
+        raise ValueError("Incomplete records")
+    for name, values in schema.items():
+        if not frame[name].isin(values).all():
+            raise ValueError(f"Unexpected category in {name}")
+    return frame
 
 
-# Import the testing dataset 
-# It is located in the dataset directory
-test_data = pd.read_csv('ids-test.txt',sep='\s+',header=None)
-test_data.columns = ['duration', 'protocol_type', 'count', 'srv_count', 
-                     'serror_rate', 'srv_serror_rate', 'rerror_rate', 'srv_rerror_rate', 
-                     'same_srv_rate', 'diff_srv_rate', 'srv_diff_host_rate', 'class']
-
-
-# Calculate the entropy of the whole dataset
-# The main focus is on the target column
 def calculate_entropy(data):
-    
-    num_counts = len(data)  
-    label_dict = {} 
-    for featVec  in data:
-        currentLabel = featVec[-1]  
-        if currentLabel not in label_dict.keys():  
-            label_dict[currentLabel] = 0;
-        label_dict[currentLabel] += 1;
-
-    # Find all entropy types
-    entropy = 0.0  
-    for key in label_dict:
-        prob = float(label_dict[key])/num_counts 
-        entropy -= prob * log(prob, 2)
-    #print(entropy)
-    return entropy
+    """Shannon entropy of class labels, in bits."""
+    return -sum(p * log2(p) for p in data["class"].value_counts(normalize=True) if p)
 
 
-# Calculate the relative entropy
-eps = np.finfo(float).eps
-def relative_entropy(data,attribute):
-    Class= data.keys()[-1]  
-    #print(Class)
-    
-    # Decision
-    target_variables = data[Class].unique()  
-    variables = data[attribute].unique()    
-    entropy2 = 0
-    
-    for variable in variables:
-        entropy = 0
-        for target_variable in target_variables:
-            num = len(data[attribute][data[attribute]==variable][data[Class] == target_variable])
-            den = len(data[attribute][data[attribute]==variable])
-            fraction = num/(den+eps)
-            entropy += -fraction*log(fraction+eps)
-        fraction2 = den/len(data)
-        entropy2 += -fraction2*entropy
-        #print(entropy2)
-    return abs(entropy2)
+def relative_entropy(data, attribute):
+    """Conditional entropy H(class | attribute), in bits."""
+    return sum(
+        len(group) / len(data) * calculate_entropy(group) for _, group in data.groupby(attribute)
+    )
 
 
-# Build the decision tree
-def decisiion_Tree(data,tree=None): 
-    
-    node = best_att(data)
-    
-    # Values of attribute
-    val_attr = np.unique(data[node])
-    
-    #Create an empty dictionary to create tree    
-    if tree is None:                    
-        tree={}
-        tree[node] = {}
-   
-    # Loop for the making tree using recursion
-    for sample in val_attr:
-        
-        subtree = pref_node(data,node,sample)
-        Class,counts = np.unique(subtree['class'],return_counts=True)                        
-        
-        if len(counts)==1:
-            tree[node][sample] = Class[0]                                                    
-        else:   
-        	# recursion     
-            tree[node][sample] = decisiion_Tree(subtree) 
-                   
+def best_att(data):
+    # Parent entropy is constant, so minimizing conditional entropy maximizes gain.
+    return min(
+        (name for name in data if name != "class"), key=lambda name: relative_entropy(data, name)
+    )
+
+
+def build_tree(data, tree=None):
+    """Grow a categorical tree, consuming one feature per split."""
+    if data.empty or "class" not in data:
+        raise ValueError("Training requires at least one labeled record")
+    if data.isna().any().any():
+        raise ValueError("Missing categories are unsupported")
+    majority = data["class"].mode().iloc[0]
+    if data["class"].nunique() == 1 or len(data.columns) == 1:
+        return majority
+    attribute = best_att(data)
+    branches = {
+        value: build_tree(group.drop(columns=attribute)) for value, group in data.groupby(attribute)
+    }
+    # None cannot occur in the validated input. Use it for unseen categories.
+    branches[None] = majority
+    if tree is None:
+        tree = {}
+    tree[attribute] = branches
     return tree
 
 
-# Determine the information gain of the algorithm
-def best_att(data):
-    '''
-    Determine the information gain of each single feature and 
-    select the feature with the largest information gain
-    '''
- 
-    Entropy_att = []
-    Info_Gain = []
-    for key in data.keys()[:-1]:       
-        Info_Gain.append(calculate_entropy(data)-relative_entropy(data,key))
-    return data.keys()[:-1][np.argmax(Info_Gain)]
-  
-def pref_node(data, node,value):
-    return data[data[node] == value].reset_index(drop=True)
-
-  
-# Define a function for making predictions on the dataset against the ground truth  
-def predict(data,tree,default = 1):
-    
-    for key in list(data.keys()):
-        if key in list(tree.keys()):
-            try:
-                result = tree[key][data[key]] 
-            except:
-                return default
- 
-            result = tree[key][data[key]]
-   
-            if isinstance(result,dict):
-                return predict(data,result)
-
-            else:
-                return result
- 
-
-# Determine the Accuracy of prediction
-def test_accuracy(data,tree):
-    
-    pred = data.iloc[:,:-1].to_dict(orient = "records")
-    #print(pred)
-    
-    # Create an empty DataFrame 
-    prediction = pd.DataFrame(columns=["Outcome"]) 
-    
-    # Calculate the prediction accuracy
-    for i in range(len(data)):
-        prediction.loc[i,"Outcome"] = predict(pred[i],tree,1.0)
-        #print(prediction)
-    print('Accuracy of testing is: ',(np.sum(prediction["Outcome"] == data["class"])/len(data)))
-    
-
-# Decision tree for training on the train_data
-tree = decisiion_Tree(train_data)
-pprint.pprint(tree)
+# Keep the entry point used in the original project.
+decisiion_Tree = build_tree
 
 
-# Compute the Accuracy of Training
-train_true = train_data.iloc[:,:-1].to_dict(orient = "records")
-train_pred = pd.DataFrame(columns=["Outcome"])
-
-for i in range(len(train_data)):
-        train_pred.loc[i,"Outcome"] = predict(train_true[i],tree,1.0)
-        #print(prediction)
-        
-# Print the accuracy of the training
-print('Accuracy of training is: ',(np.sum(train_pred["Outcome"] == train_data["class"])/len(train_data)))
+def predict(data, tree, default=1):
+    while isinstance(tree, dict):
+        attribute, branches = next(iter(tree.items()))
+        tree = branches.get(data.get(attribute), branches.get(None, default))
+    return tree
 
 
-# make prediction of the test dataset and print out the computed accuracy of testing
-test_accuracy(test_data, tree)
+def test_accuracy(data, tree):
+    if data.empty:
+        raise ValueError("Evaluation requires at least one row")
+    rows = data.drop(columns="class").to_dict(orient="records")
+    return sum(
+        predict(row, tree) == label for row, label in zip(rows, data["class"], strict=True)
+    ) / len(rows)
+
+
+def grouped_scores(data):
+    """Hold out every copy of one feature vector at a time, ignoring its target."""
+    features = [name for name in data if name != "class"]
+    data = data.reset_index(drop=True)
+    groups = data.groupby(features, sort=False).indices
+    if len(groups) < 2:
+        raise ValueError("Need at least two distinct feature vectors")
+    for indices in groups.values():
+        held = data.iloc[indices]
+        model = build_tree(data.drop(index=indices))
+        yield len(indices), test_accuracy(held, model)
+
+
+if __name__ == "__main__":
+    train, test = load_data("train"), load_data("test")
+    model = build_tree(train)
+    for name, split in (("Train", train), ("Test", test)):
+        print(f"{name}: {test_accuracy(split, model):.1%} on {len(split)} rows")
+    known = set(train.drop(columns="class").itertuples(index=False, name=None))
+    inputs = test.drop(columns="class").itertuples(index=False, name=None)
+    print(f"Test rows with a feature vector seen in training: {sum(x in known for x in inputs)}")
+
+    folds = list(grouped_scores(train))
+    correct = sum(round(size * score) for size, score in folds)
+    print(f"Grouped validation: {correct}/{len(train)} rows across {len(folds)} held-out patterns")
+    print(f"Mean accuracy across patterns: {sum(s for _, s in folds) / len(folds):.1%}")
