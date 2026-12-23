@@ -1,38 +1,17 @@
-## Overview
+# Categorical decision tree
 
-As computers and the Internet become ubiquitous in our everyday lives, malicious activities in the cyberspace have increased significantly.  
-Intrusion detection is an area of computer security that focuses  on  detecting  these  attacks  reliably.  
-Intrusion  detection  systems  (IDS)  usually  have  a knowledge  base  containing  rules  that  characterize  attacks.  
+The [implementation](project.py) splits 11 discrete features by information gain to distinguish the labels `normal` and `neptune`. Each branch uses a feature at most once. Unknown categories fall back to the local majority class, with ties resolved by the first sorted mode.
 
-Building  such a knowledge  base manually can be time consuming. However, machine learning can help build such a knowledge base  in  a  more  efficient  manner. 
+## Two views of the same data
 
-In  order  to  detect  attacks,  we  need  to  differentiate  between instances  of  normal  and  attack  behavior.  
-Based  on  previous  instances  of  normal  and  attack behavior, a machine learning algorithm can gain the knowledge on how to differentiate between the  two  types  of  behavior  and  represent  the knowledge  in  a  form  than  can  be  used  to  predict  if current instances are malicious or normal.
+| Evaluation | Unit | Correct | Total |
+| --- | --- | ---: | ---: |
+| Supplied test split | Row | 200 | 200 |
+| Leave one feature pattern out | Training row | 798 | 800 |
+| Leave one feature pattern out | Distinct training pattern | 30 | 32 |
 
-## Objectives
+The supplied test split contains 197 rows whose 11 features match a training row. The second evaluation uses the training table alone. It groups records by all features except the label, trains on 31 groups and evaluates the remaining group. Each group serves as the holdout once.
 
-This project aims to apply machine learning techniques for detecting attacks/intrusions. 
-More specifically, the objectives are:
-```
-1. Machine learning can be achieved from historical data (experience)
-2. Machine learning algorithms can be applied to computer security
-3. Understanding the learning task of trying to detect attacks 
-4. Understanding a decision-tree learning algorithm 
-5. Better understanding of search and knowledge representation 
-6. Evaluation of machine learning algorithms
+The 32 groups have consistent labels internally. Two infrequent patterns account for the two errors. Weighting every pattern equally therefore gives 93.75% accuracy, compared with 99.75% when every row has equal weight.
 
-```
-
-## Software Execution
-
-In order to execute the decision tree algorithm, follow the instructions below:
-```
-• Please make sure the project.py is in the same directory as the KDD dataset.
-• On Linux/Unix environment, locate ('cd' to) the directory of the folder containing the project.py and the dataset.
-• Run the following command on the terminal:
-
-          $ python project.py
-```
-The output tree, training and prediction accuracies will be printed out as shown below:
-
-![alt text](https://github.com/emmanuelaboah/Anomaly_Detection/blob/master/Intrusion%20Detection%20Project/Images/ouput.png)
+[Run instructions](../README.md) · [Data layout](Dataset/) · [Tests](test_tree.py)
